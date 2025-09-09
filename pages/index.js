@@ -1,30 +1,45 @@
-import Image from "next/image";
-import { Geist, Geist_Mono } from "next/font/google";
-import React, { useState } from "react";
+"use client";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+import { useEffect, useState } from "react";
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+export default function Lab2() {
+  const [objects, setObjects] = useState([]);
 
-export default function Home() {
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const res = await fetch(
+          "https://api.thedogapi.com/v1/images/search?size=med&mime_types=jpg&format=json&has_breeds=true&order=RANDOM&page=0&limit=3"
+        );
+        const json = await res.json();
+        setObjects(json);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      }
+    };
 
+    fetchData();
+  }, []);
 
   return (
-    <div className="h-screen w-full bg-gray-950  flex">
-      <div className="border w-full h-[60px] bg-purple-900">
-        <div className="bg-amber-400 h-[60px] w-[300px] p-1">
-        <div className=" w-[60px]  h-[50px]">
-          <img src="https://images.seeklogo.com/logo-png/5/2/fedex-logo-png_seeklogo-53457.png" className="size-40%"></img>
-        </div>
-        <div className="bg-gray-500"></div>
-      </div>
+    <div className="bg-black text-white min-h-screen p-6">
+      <h1 className="text-2xl font-bold mb-4">Random Dogs</h1>
+
+      <div className="flex flex-wrap gap-20">
+        {objects.map((item) => (
+          <div key={item.id} className="bg-gray-800 p-4 rounded shadow-lg shadow-white flex flex-col">
+            <p className="mb-2">ID: {item.id}</p>
+            <p className="mb-2 text-blue-300">Width: {item.width} g</p>
+            <p className="mb-2">Height: {item.height}</p>
+            <img
+              src={item.url}
+              className="h-36 w-36 object-cover rounded"
+            />
+            <p className="text-blue-300">My Dog</p>
+          </div>
+        ))}
       </div>
     </div>
   );
 }
+
